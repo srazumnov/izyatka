@@ -1007,6 +1007,40 @@ Disallow: /catalog/
 Sitemap: ${BASE}/sitemap.xml
 `);
 
+// ───────────────────────── RSS-лента новых поступлений (для автопостинга, например в Telegram через Zapier) ─────────────────────────
+// Порядок в каталоге — по мере добавления позиций, поэтому берём последние по порядку в массиве, а не по полю date
+// (у части позиций date может отсутствовать). pubDate — синтетический, только чтобы порядок в ленте был монотонным.
+{
+  const FEED_LIMIT = 50;
+  const feedLots = LOTS.slice(-FEED_LIMIT).reverse();
+  const feedBuilt = new Date();
+  const priceTxt = (l) => isNum(l.price) ? rub(l.price) + ' в лизинг' : (isNum(l.priceCash) ? rub(l.priceCash) + ' без лизинга' : 'цена по запросу');
+  write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>${esc(CFG.siteName)} — новые поступления</title>
+<link>${BASE}/</link>
+<description>Новые позиции изъятой техники из лизинга на ${esc(CFG.siteName)}</description>
+<language>ru</language>
+<lastBuildDate>${feedBuilt.toUTCString()}</lastBuildDate>
+${feedLots.map((l, i) => {
+    const pt = priceTxt(l);
+    const cityTxt = l.city ? ', ' + cityShort(l.city) : '';
+    const desc = \`${pt}${cityTxt}${l.year ? ', ' + l.year + ' г.' : ''}\`;
+    const pub = new Date(feedBuilt.getTime() - i * 60000);
+    const img = l.photoList[0] ? BASE + l.photoList[0].src : '';
+    return \`<item>
+<title>${esc(l.title)}${l.year ? ' ' + l.year : ''} — ${esc(pt)}</title>
+<link>${url(l.path)}</link>
+<guid isPermaLink="true">${url(l.path)}</guid>
+<pubDate>${pub.toUTCString()}</pubDate>
+<description>${esc(desc)}</description>
+${img ? \`<enclosure url="${esc(img)}" type="image/jpeg"/>\` : ''}
+</item>\`;
+  }).join('\n')}
+</channel></rss>
+`);
+}
+
 // ───────────────────────── проверка внутренних ссылок ─────────────────────────
 function walk(dir) { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])); }
 const broken = new Set();
