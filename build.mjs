@@ -1025,17 +1025,17 @@ Sitemap: ${BASE}/sitemap.xml
 ${feedLots.map((l, i) => {
     const pt = priceTxt(l);
     const cityTxt = l.city ? ', ' + cityShort(l.city) : '';
-    const desc = \`${pt}${cityTxt}${l.year ? ', ' + l.year + ' г.' : ''}\`;
+    const desc = `${pt}${cityTxt}${l.year ? ', ' + l.year + ' г.' : ''}`;
     const pub = new Date(feedBuilt.getTime() - i * 60000);
     const img = l.photoList[0] ? BASE + l.photoList[0].src : '';
-    return \`<item>
+    return `<item>
 <title>${esc(l.title)}${l.year ? ' ' + l.year : ''} — ${esc(pt)}</title>
 <link>${url(l.path)}</link>
 <guid isPermaLink="true">${url(l.path)}</guid>
 <pubDate>${pub.toUTCString()}</pubDate>
 <description>${esc(desc)}</description>
-${img ? \`<enclosure url="${esc(img)}" type="image/jpeg"/>\` : ''}
-</item>\`;
+${img ? `<enclosure url="${esc(img)}" type="image/jpeg"/>` : ''}
+</item>`;
   }).join('\n')}
 </channel></rss>
 `);
