@@ -1012,7 +1012,7 @@ Sitemap: ${BASE}/sitemap.xml
 // (у части позиций date может отсутствовать). pubDate — синтетический, только чтобы порядок в ленте был монотонным.
 {
   const FEED_LIMIT = 50;
-  const feedLots = LOTS.slice(-FEED_LIMIT).reverse();
+  const feedLots = LOTS.slice(0, FEED_LIMIT);
   const feedBuilt = new Date();
   const priceTxt = (l) => isNum(l.price) ? rub(l.price) + ' в лизинг' : (isNum(l.priceCash) ? rub(l.priceCash) + ' без лизинга' : 'цена по запросу');
   write('feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
