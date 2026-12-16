@@ -17122,6 +17122,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--muted);f
 (function(){
   "use strict";
   var DATA = JSON.parse(document.getElementById("catalog").textContent);
+  DATA.forEach(function(d, i){ d._idx = i; });
   var TG = "https://t.me/vse_v_lizing";
   var state = { cat: "Все", q: "", sort: "new" };
 
@@ -17183,6 +17184,11 @@ footer{border-top:1px solid var(--line);padding:2rem 0 3rem;color:var(--muted);f
       if(s === "asc") return (typeof a.price === "number" ? a.price : Infinity) - (typeof b.price === "number" ? b.price : Infinity);
       if(s === "desc") return (typeof b.price === "number" ? b.price : -Infinity) - (typeof a.price === "number" ? a.price : -Infinity);
       if(s === "year") return (b.year||0) - (a.year||0);
+      if(s === "new"){
+        var cmp = (b.date||"").localeCompare(a.date||"");
+        if(cmp !== 0) return cmp;
+        return b._idx - a._idx;
+      }
       return 0;
     });
     return list;
